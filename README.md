@@ -22,13 +22,15 @@ Requirements
 
 For use:  
  - C++ compiler with C++11 support.  
+ - [CMake](https://cmake.org/) 3.16 or newer.
+ - [Boost](https://www.boost.org/) headers when the optional Boost matrix adapter is enabled.
 
 
 For development:  
  - [GCC](https://gcc.gnu.org/) (tested on 4.6.3, 4.8);  
  - [GNU Make](https://www.gnu.org/software/make/);  
- - [CMake](http://www.cmake.org/) (2.8.12);  
- - the test suite requires the [Google C++ Test Framework](http://code.google.com/p/googletest/);  
+ - Boost (including Boost.System) for the test suite;
+ - the test suite downloads [GoogleTest](https://github.com/google/googletest) during CMake configuration;
  - microbenchmarking requires [Benchmark](https://github.com/google/benchmark), [Celero](https://github.com/DigitalInBlue/Celero), [Hayai](https://github.com/nickbruun/hayai) and [gprof](http://www.gnu.org/software/binutils/);  
  - code coverage requires [gcov](https://gcc.gnu.org/onlinedocs/gcc/Gcov.html) and lcov;  
  - static code analyzer requires [cppcheck](https://github.com/danmar/cppcheck).  
@@ -50,6 +52,11 @@ These steps are the easiest way to get started:
   - download: ```$ git clone https://github.com/saebyn/munkres-cpp.git && cd munkres-cpp```  
   - build: ```$ mkdir build && cd build && cmake .. && make```  
   - install: ``` $ make install```  
+
+The Boost matrix adapter is disabled by default. To enable it, configure with
+`cmake -S . -B build -DBOOST_MATRIX_ADAPTER=ON` and then run
+`cmake --build build`. CMake must be able to find the Boost installation; use
+`-DCMAKE_PREFIX_PATH=<boost-prefix>` if it is installed in a nonstandard location.
 
 
 
@@ -78,6 +85,10 @@ $ cmake -DCMAKE_BUILD_TYPE=Debug -DMUNKRESCPP_DEVEL_MODE=ON ..
 $ make tests
 $ tests/munkrestest
 ```
+
+Development configuration downloads a pinned GoogleTest release via CMake
+FetchContent. Git and network access are required unless the source is supplied
+through CMake's `FETCHCONTENT_SOURCE_DIR_GOOGLETEST` option.
 
 
 # Running code coverage analyzer:

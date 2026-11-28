@@ -25,9 +25,7 @@ if(STD_ADAPTERS)
     )
 endif(STD_ADAPTERS)
 
-option(BOOST_MATRIX_ADAPTER "Build boost::numeric::ublas::matrix adapter" OFF)
 if(BOOST_MATRIX_ADAPTER)
-    find_package (Boost REQUIRED)
     set (MunkresCppLib_HEADERS ${MunkresCppLib_HEADERS}
     ${PROJECT_SOURCE_DIR}/src/adapters/boostmatrixadapter.h
     )
@@ -44,4 +42,3 @@ set(MunkresCppLib_SOURCES ${MunkresCppLib_SOURCES} PARENT_SCOPE)
 
 #install all selected adapters
 install (FILES ${MunkresAdapters_HEADERS}  DESTINATION include/munkres/adapters PERMISSIONS OWNER_READ OWNER_WRITE GROUP_READ WORLD_READ)
-

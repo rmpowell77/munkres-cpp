@@ -78,6 +78,7 @@ set (MunkresCppBenchmarkGprof_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/main_gprof.cpp
 )
 add_executable (munkresbenchmark_gprof.bin EXCLUDE_FROM_ALL ${MunkresCppBenchmarkGprof_SOURCES})
+target_compile_features (munkresbenchmark_gprof.bin PRIVATE cxx_std_11)
 set_target_properties (munkresbenchmark_gprof.bin PROPERTIES COMPILE_FLAGS "${CMAKE_CXX_FLAGS} -pg" LINK_FLAGS "-pg")
 
 

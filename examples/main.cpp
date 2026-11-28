@@ -26,7 +26,6 @@
 #include <ctime>
 
 #include "munkres.h"
-#include "adapters/boostmatrixadapter.h"
 
 int
 main(int argc, char *argv[]) {

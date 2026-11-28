@@ -1,27 +1,17 @@
 find_package (Boost     COMPONENTS      system      REQUIRED)
 
-enable_testing ()
-
-# Framework for writing tests.
-ExternalProject_Add (
+include (FetchContent)
+FetchContent_Declare (
     googletest
-    GIT_REPOSITORY "https://github.com/google/googletest.git"
-    UPDATE_COMMAND cd ${PROJECT_BINARY_DIR}/googletest && mv googletest gtest && mv gtest/googletest .
-    CMAKE_ARGS "-DCMAKE_BUILD_TYPE=Release"
-    SOURCE_DIR "${PROJECT_BINARY_DIR}/googletest/googletest"
-    BINARY_DIR "${PROJECT_BINARY_DIR}/googletest/googletest"
-    INSTALL_COMMAND ""
-    TEST_COMMAND ""
+    GIT_REPOSITORY https://github.com/google/googletest.git
+    GIT_TAG 58d77fa8070e8cec2dc1ed015d66b454c8d78850
 )
-set_target_properties (googletest PROPERTIES EXCLUDE_FROM_ALL TRUE)
-set (GTEST_ROOT "${PROJECT_BINARY_DIR}/googletest/googletest")
-set (GTEST_FOUND true)
-set (GTEST_INCLUDE_DIRS "${PROJECT_BINARY_DIR}/googletest/googletest/include")
-set (GTEST_LIBRARIES "${PROJECT_BINARY_DIR}/googletest/googletest/libgtest.a")
-set (GTEST_MAIN_LIBRARIES "${PROJECT_BINARY_DIR}/googletest/googletest/libgtest_main.a")
-set (GTEST_BOTH_LIBRARIES ${GTEST_LIBRARIES} ${GTEST_MAIN_LIBRARIES})
-
-include_directories (${GTEST_INCLUDE_DIRS})
+FetchContent_MakeAvailable (googletest)
+foreach (gtest_target gtest gtest_main gmock gmock_main)
+    if (TARGET ${gtest_target})
+        set_target_properties (${gtest_target} PROPERTIES EXCLUDE_FROM_ALL TRUE)
+    endif ()
+endforeach ()
 
 # Special flags fo generating code coverage.
 set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fprofile-arcs -ftest-coverage")
@@ -52,11 +42,12 @@ set (
     ${PROJECT_SOURCE_DIR}/tests/adapters/boost_matrixtest.cpp
 )
 add_executable (munkrestest EXCLUDE_FROM_ALL ${MunkresCppLib_SOURCES} ${MunkresCppTest_SOURCES})
-target_link_libraries (munkrestest ${GTEST_BOTH_LIBRARIES} gcov pthread)
+target_compile_features (munkrestest PRIVATE cxx_std_11)
+target_link_libraries (munkrestest GTest::gtest_main Boost::boost)
+target_link_options (munkrestest PRIVATE --coverage)
 add_custom_target (tests)
 add_dependencies  (tests munkrestest)
-add_dependencies  (munkrestest googletest)
-add_test (MunkresCppTest muknrestest)
+add_test (NAME MunkresCppTest COMMAND munkrestest)
 
 
 # Test coverage report.

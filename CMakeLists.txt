@@ -1,16 +1,10 @@
 # Common variables.
-cmake_minimum_required  (VERSION 3.12)
+cmake_minimum_required  (VERSION 3.16)
 project                 (munkres-cpp)
 set (munkres-cpp_VERSION_MAJOR 2)
 set (munkres-cpp_VERSION_MINOR 0)
 
-set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11")
-# https://stackoverflow.com/questions/2274006/cmake-invalid-numeric-argument-wextra
-if(CMAKE_COMPILER_IS_GNUCXX)
-    set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra")
-endif(CMAKE_COMPILER_IS_GNUCXX)
-set (CMAKE_CXX_FLAGS_DEBUG   "${CMAKE_CXX_FLAGS} -O0 -ggdb3 -DDEBUG")
-set (CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS} -O3")
+add_compile_definitions ($<$<CONFIG:Debug>:DEBUG>)
 
 include_directories (${PROJECT_SOURCE_DIR}/src)
 include_directories (${PROJECT_SOURCE_DIR}/src/adapters)
@@ -30,6 +24,11 @@ set (
 
 )
 
+option(BOOST_MATRIX_ADAPTER "Build boost::numeric::ublas::matrix adapter" OFF)
+if(BOOST_MATRIX_ADAPTER)
+    find_package(Boost REQUIRED)
+endif()
+
 add_subdirectory(${PROJECT_SOURCE_DIR}/src/adapters)
 
 # Library.
@@ -37,11 +36,16 @@ add_library (
     munkres STATIC
     ${MunkresCppLib_SOURCES}
 )
+target_compile_features (munkres PUBLIC cxx_std_11)
+target_compile_options (munkres PRIVATE $<$<CXX_COMPILER_ID:GNU>:-Wall;-Wextra>)
 
 install (TARGETS munkres                DESTINATION lib     PERMISSIONS OWNER_READ OWNER_WRITE GROUP_READ WORLD_READ)
 install (FILES ${MunkresCppLib_HEADERS} DESTINATION include/munkres PERMISSIONS OWNER_READ OWNER_WRITE GROUP_READ WORLD_READ)
 
 target_include_directories(munkres INTERFACE ${PROJECT_SOURCE_DIR}/src)
+if(BOOST_MATRIX_ADAPTER)
+    target_link_libraries(munkres PUBLIC Boost::boost)
+endif()
 
 # Binary example
 set (MunkresCppBin_SOURCES ${PROJECT_SOURCE_DIR}/examples/main.cpp)
@@ -58,6 +62,7 @@ if (MUNKRESCPP_DEVEL_MODE)
 
 
     # Testing
+    enable_testing ()
     add_subdirectory (tests)
 
 

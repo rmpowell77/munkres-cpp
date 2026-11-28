@@ -53,7 +53,7 @@ TEST_F (Adapters_std_2d_array_Test, convert_non_square_std_2d_array_to_munkres_m
     {4, 5, 6}
   };
 
-  Std2dArrayAdapter<double,test_array.size(),test_array[0].size()> adapter;
+  Std2dArrayAdapter<double,dimension1,dimension2> adapter;
 
   // Act.
   const auto test_matrix = adapter.convertToMatrix(test_array);
